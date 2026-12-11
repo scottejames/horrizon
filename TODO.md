@@ -102,6 +102,94 @@ Raised reviewing a real screenshot of the Areas of Responsibility tree
       the three list-control dropdowns with in-page ones if it keeps
       happening.
 
+## Align with the manifesto
+
+Gaps between the app and `design/manifesto.md`, found reviewing the app
+against it on 2026-10-08 (see also `design/manifesto-review.md`). The
+numbers are manifesto principles. Items marked **Needs a decision** wait on
+one of the manifesto's open questions.
+
+### Ready to build
+
+- [ ] **Group the Plan view by area → project → task.** Decided
+      2026-10-08 (see `design/manifesto.md`, principles 4 and 13): areas are
+      roles, each with its own head space, and the plan should be reviewable
+      one role at a time. Today Someday is grouped by project only
+      (`groupByProject` in `src/lib/taskListView.ts`). Unassigned projects
+      and loose tasks still need a place at the bottom.
+- [ ] **Rename the Personal toggle to Home.** Decided 2026-10-08: the user
+      thinks of the split as home and work. Label change only: keep the
+      stored `commitment` value `'personal'` so no data moves, and update
+      `@personal` in quick-add (accept `@home` too?), the help page and any
+      copy that says "Personal".
+- [ ] **Frame areas as roles in the app.** The manifesto (principle 4)
+      says an area is a role you hold (Homeowner, Parent), not a topic. The
+      new-area placeholder ("e.g. Home, Health, Work") and the help page's
+      examples are topics; "Work" also clashes with the Home/Work split.
+      Switch to role examples.
+- [ ] **Stop the project story from forgetting.** (9) The narrative
+      compresses itself daily, folding every entry but the latest into a
+      running-total sentence (`compressNarrative` in `src/lib/narrative.ts`),
+      so a day later the detail of what was done is gone. That contradicts
+      "don't lose what happened". Options: stop compressing, compress only
+      entries older than the archive window, or keep full history and only
+      *display* it condensed. Pairs with the archive item under Up next.
+- [ ] **Make drift visible, not just the last hop.** (10) A task records
+      only where it was last moved from ("deferred from Tomorrow"). Track a
+      deferral count, and when the task first entered Do, so a task that
+      has slid ten times looks different from one that moved once.
+- [ ] **Let the plan be worked from the project.** (3, 7) The plan's shape
+      is project → tasks, but the project drawer's task list is read-only:
+      you can't move a task into Today/Tomorrow, or open its breakdown and
+      notes, from there. You have to find it again in Someday.
+- [ ] **Give each role a standard.** (4, 13) Add an optional one-line
+      "standard to keep" to an Area of Responsibility (e.g. *Homeowner: the
+      house is safe, warm and not falling apart*), shown in the area view
+      and used by the review.
+- [ ] **Help pruning the plan.** (3) Pruning is healthy, but nothing helps
+      do it. Ideas: show how long a Someday task has sat untouched, and
+      make "this isn't happening" a quick, unashamed delete.
+- [ ] **Drop "schedule" wording from the plan.** (2, 3) The sidebar's
+      Someday box says "parked — review to schedule", and quick-add labels
+      its horizon chip "schedule". The plan isn't scheduled; moving into Do
+      is a commitment. Reword (e.g. "review your plan", "goes to").
+- [ ] **Nudge towards a concrete next step on entering Do.** (6) When a
+      task moves into Today/Tomorrow and has no breakdown yet, gently
+      prompt to make it concrete (open the drawer, or a hint on the row).
+      Keep it a nudge, not a gate.
+- [ ] **Show whether Today is overloaded.** Manifesto principle 2: Today is
+      cognitive load, and its right size follows how much work is really
+      moving. Ideas, none decided: show how long a task has sat in Today, or
+      compare tasks finished per day with tasks loaded.
+- [ ] **A nudge on completion: "what's next for this project?"** Manifesto
+      principle 12: finishing feeds the plan. Ticking a task off currently
+      just strikes it through. Not decided.
+- [ ] **A per-role review.** (13) The rhythm half of "two ways into the
+      plan" has no support. This is the existing "real review mechanism"
+      item under Up next and "Scheduled review cadence" under Later. Build
+      it as one review, run one role at a time, asking whether the role is
+      meeting its standard and which few important things move into Do.
+
+### Needs a decision
+
+- [ ] **Where captured work lands.** (2, 11) Quick-add defaults to Today,
+      so capturing adds load to the Do list. The manifesto points to the
+      plan as the default instead. Manifesto open question.
+- [ ] **Deadlines.** Hard external deadlines have nowhere to live. Either
+      say they belong in your calendar, or add a light "due by" marker on
+      plan tasks that doesn't pull them into Do. Manifesto open question.
+- [ ] **Now / Next naming.** Today/Tomorrow, the brand line ("today's list,
+      tomorrow's plan") and the help page all still suggest dates.
+      Manifesto open question.
+- [ ] **The Home/Work wall.** Whether the other side should be invisible,
+      or just out of the way with a way for something pressing to show.
+      Manifesto open question.
+- [ ] **How long history is kept.** Decides the archive window and what
+      the project story keeps. Manifesto open question.
+- Related existing items: "Waiting For" list and recurring tasks (both
+  under Later) answer the manifesto's open questions on blocked work and
+  upkeep; the archive item (Up next) is part of principle 9.
+
 ## Later — features worth considering (researched 2026-07-30)
 
 Surveyed Things 3, OmniFocus, Todoist, TickTick, Amazing Marvin, and
@@ -165,7 +253,7 @@ building.
 - [ ] **A saved/default sort+filter per horizon tab.** The sort/filter
       controls shipped 2026-07-31 (see Shipped) reset to "Any priority /
       Any project / Sort: Priority" on every reload and are shared across
-      all four horizon tabs (switching tabs doesn't reset them, since
+      all the horizon tabs (switching tabs doesn't reset them, since
       TaskList is one long-lived component instance). Worth revisiting if
       that shared-across-tabs behavior turns out to be the wrong call in
       practice, or if a per-tab remembered preference is wanted.
